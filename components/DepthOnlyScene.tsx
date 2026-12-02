@@ -9,6 +9,7 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { Spinner } from './Spinner';
 import { checkPhysics } from './physicsChecks';
 import { ArrangeRun, DetectedObject, Model3D, ReferenceAnalysis, SceneLayout } from '../types';
+import { buildXrScene, realSizesOf, XR_MAX_TEXTURE_SIZE } from './xrExport';
 import type { SceneAnalysis } from '../services/sceneAnalysis';
 import { APP_VERSION, ARRANGE_EFFORT, ARRANGE_PROMPT_VERSION, ArrangeObject, ArrangeRecord, ArrangeScene, ArrangeView, PlacementEdit, arrangeScene } from '../services/semanticArrange';
 import { buildArrangeImageSheet, buildArrangeReport } from '../services/arrangeReport';
@@ -187,6 +188,8 @@ export const DepthOnlyScene: React.FC<DepthOnlySceneProps> = ({
     const [applyAlignment, setApplyAlignment] = useState(initialLayout?.settings.applyAlignment ?? true);
     // Perspective back-projection (see toWorldXY); off = the paper's image-plane placement
     const [perspective, setPerspective] = useState(initialLayout?.settings.perspective ?? true);
+    // The XR export simplifies every model, which takes a few seconds
+    const [exportingXr, setExportingXr] = useState(false);
     // Info panel at the bottom left (can be hidden so that it does not cover the scene)
     const [showInfo, setShowInfo] = useState(true);
     const [showWholeModelBoxes, setShowWholeModelBoxes] = useState(false); // Whole Boxes off by default
@@ -901,6 +904,7 @@ export const DepthOnlyScene: React.FC<DepthOnlySceneProps> = ({
                     promptVersion: ARRANGE_PROMPT_VERSION,
                     appVersion: APP_VERSION,
                     report,
+                    ...(record.analysis ? { realSizes: realSizesOf(record.analysis, id => byShort.get(id)?.model.id) } : {}),
                 };
                 arrangeRunsRef.current = [...arrangeRunsRef.current, run];
             }
@@ -1172,6 +1176,50 @@ export const DepthOnlyScene: React.FC<DepthOnlySceneProps> = ({
             (error) => console.error('Error exporting scene:', error),
             { binary: true }
         );
+    };
+
+    /**
+     * Export the scene for XR (Rehere): one GLB in meters with the floor at y = 0 and the
+     * photo's camera above the origin, one node per model, and the scene's metadata in the
+     * root node's extras. The scale comes from the real sizes of the last Arrange run, or
+     * from a real height the user enters.
+     */
+    const handleExportXr = async () => {
+        const s = sceneRef.current;
+        if (!s?.modelsGroup) return;
+        const containers = meshContainersRef.current.filter(c => c.parent === s.modelsGroup && c.visible);
+        if (containers.length === 0) {
+            alert('There are no 3D models in the scene to export.');
+            return;
+        }
+        const failed = (error: unknown) => {
+            console.error('Error exporting the XR scene:', error);
+            alert(`The XR export failed: ${error instanceof Error ? error.message : String(error)}`);
+        };
+        setExportingXr(true);
+        try {
+            const built = await buildXrScene({
+                containers,
+                models: positionedModels,
+                arrangeRuns: arrangeRunsRef.current,
+                photoCamera: { ...photoCameraRef.current },
+                sceneName: sceneName ?? '',
+                askHeightM: (label, suggested) => {
+                    const answer = window.prompt(`No real sizes from Arrange. Real height of "${label}" in meters (sets the scale of the scene):`, String(suggested));
+                    return answer === null ? null : Number(answer.replace(',', '.'));
+                },
+            });
+            if ('error' in built) {
+                if (built.error) alert(built.error);
+                return;
+            }
+            const result = await new GLTFExporter().parseAsync(built.root, { binary: true, maxTextureSize: XR_MAX_TEXTURE_SIZE });
+            download(new Blob([result as ArrayBuffer], { type: 'model/gltf-binary' }), `${fileBase()}_xr_${fileStamp()}.glb`);
+        } catch (error) {
+            failed(error);
+        } finally {
+            setExportingXr(false);
+        }
     };
 
     /** Put the models of the current scene where the layout says (models without an entry keep the automatic placement) */
@@ -2598,6 +2646,14 @@ transformControlsRef.current.attach(meshContainer);
                             title="Export the models as placed as one GLB file, for other 3D software (large: it contains every model)"
                         >
                             GLB
+                        </button>
+                        <button
+                            onClick={handleExportXr}
+                            disabled={exportingXr}
+                            className="px-2 py-1 text-xs rounded bg-slate-600 text-slate-200 hover:bg-slate-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                            title="Export the scene for XR glasses: one GLB at real scale (meters, floor at 0, the photo's camera above the origin), one node per model, simplified for the glasses"
+                        >
+                            {exportingXr ? 'XR…' : 'XR'}
                         </button>
                         <button
                             onClick={handleArrange}

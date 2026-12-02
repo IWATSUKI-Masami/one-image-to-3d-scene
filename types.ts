@@ -149,6 +149,16 @@ export interface ArrangeRun {
   appVersion?: string;
   /** The run's report (settings, photo match per object before and after, and the log) as text */
   report?: string;
+  /** Real sizes from the run's scene analysis, by model id (used to export the scene at real scale for XR) */
+  realSizes?: RealSize[];
+}
+
+/** Real size of a model from a scene analysis (meters); scaleReference: one of the objects whose size is known best */
+export interface RealSize {
+  modelId: string;
+  heightM: number;
+  widthM: number;
+  scaleReference?: boolean;
 }
 
 /**
