@@ -333,12 +333,13 @@ AI Settings では次の項目を設定できます。
 ├── utils.ts                # 切り出し、AKAZEマッチング、深度推定、3D生成API
 ├── types.ts                # 型定義
 ├── samples/                # サンプル画像と正解の解析（*.analysis.json）
+├── tools/sam3d/            # 比較のため SAM 3D Objects と Body を動かす Colab のノートブック（アプリの一部ではない）
 └── docs/                   # Hugging Face Spaces の手順、開発の経緯、今後の拡張、README の画像とデモ動画
 ```
 
 ## 今後の拡張
 
-3D生成への [Pixal3D](https://huggingface.co/TencentARC/Pixal3D)（ピクセル整合型の画像-to-3D）の追加と、[ComfyUI](https://www.comfy.org/) による手元の GPU での3D生成、模様の少ないごく一部しか写っていない物体（天板の手前の端しか見えないテーブルなど）の配置の改善、向き合わせでの対称に近い物体の前後の取り違えへの対処、カメラの画角と遠/近の距離の比の較正（遠近を考慮した配置は、今は画角 60° を仮定）、人物の顔の改善を予定しています。詳しくは [docs/roadmap-jp.md](docs/roadmap-jp.md) を参照してください。
+3D生成への [Pixal3D](https://huggingface.co/TencentARC/Pixal3D)（ピクセル整合型の画像-to-3D）の追加と、[ComfyUI](https://www.comfy.org/) による手元の GPU での3D生成、模様の少ないごく一部しか写っていない物体（天板の手前の端しか見えないテーブルなど）の配置の改善、向き合わせでの対称に近い物体の前後の取り違えへの対処、カメラの画角と遠/近の距離の比の較正（遠近を考慮した配置は、今は画角 60° を仮定）、人物の顔の改善、Meta の SAM 3D との比較（Colab のノートブックは `tools/sam3d/`）を予定しています。詳しくは [docs/roadmap-jp.md](docs/roadmap-jp.md) を参照してください。
 
 ## 引用
 

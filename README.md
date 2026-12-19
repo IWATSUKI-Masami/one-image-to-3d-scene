@@ -331,12 +331,13 @@ The repeated attempts are there so that the objects can be placed automatically.
 ├── utils.ts                # Cropping, AKAZE matching, depth, 3D generation APIs
 ├── types.ts                # Type definitions
 ├── samples/                # Sample photos and reference analyses (*.analysis.json)
+├── tools/sam3d/            # Colab notebook running SAM 3D Objects and Body for comparison (not part of the app)
 └── docs/                   # Hugging Face Spaces guide, development history, roadmap, README images and demo video
 ```
 
 ## Future work
 
-Planned: [Pixal3D](https://huggingface.co/TencentARC/Pixal3D) (pixel-aligned image-to-3D) as a 3D generator, local 3D generation with [ComfyUI](https://www.comfy.org/) on your own GPU, better placement of objects of which only a small, featureless part is visible (e.g. the front edge of a table top), handling front/back ambiguities of nearly symmetric objects in the front alignment, calibration of the camera's field of view and the far/near depth ratio (perspective placement currently assumes a 60° field of view), and more natural faces of people. See [docs/roadmap.md](docs/roadmap.md).
+Planned: [Pixal3D](https://huggingface.co/TencentARC/Pixal3D) (pixel-aligned image-to-3D) as a 3D generator, local 3D generation with [ComfyUI](https://www.comfy.org/) on your own GPU, better placement of objects of which only a small, featureless part is visible (e.g. the front edge of a table top), handling front/back ambiguities of nearly symmetric objects in the front alignment, calibration of the camera's field of view and the far/near depth ratio (perspective placement currently assumes a 60° field of view), more natural faces of people, and a comparison with Meta's SAM 3D (a Colab notebook is in `tools/sam3d/`). See [docs/roadmap.md](docs/roadmap.md).
 
 ## Citation
 

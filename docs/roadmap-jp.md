@@ -2,7 +2,7 @@
 
 [English](roadmap.md)
 
-今後の拡張の予定です。以下の内容は 2026年11月時点で確認したものです。
+今後の拡張の予定です。以下の内容は 2026年11月時点で確認したものです（7番は 2026年12月）。
 
 ## 実装済み
 
@@ -154,6 +154,19 @@ ComfyUI の公式ドキュメントで確認した内容です。
 - **3D生成の前に顔を補正する**：顔補正のモデル（CodeFormer など）の Space で、補完した画像の顔をくっきりさせる。
 - **人物専用の3D生成モデル**（PSHuman、LHM など、人体のモデルを使うもの）：品質は最も良いが、Space として使えるか、ライセンスはどうかの確認が必要。
 
+## 7. SAM 3D との比較
+
+### 状況
+
+Meta の SAM 3D Objects（2025年11月）は、物体ごとの形とカメラ座標での配置を、1つの学習済みモデルで推定します。論文には限界として、物体を1つずつ推定し、接触・安定性・めり込み・同じ床への接地は扱わないと書かれています。公式のウェブのデモで `samples/cafe-couple.webp` を試すと、写真の視点ではよく一致しましたが、横から見ると人物の体のつり合いが崩れ、物体の浮きやめり込みがありました。人体用の SAM 3D Body は体は自然ですが、椅子も、椅子との関係もありません。このアプリとの違いは2つです。隠れた部分を、編集できる画像理解の注釈に従って補完すること。物体どうしの関係を Arrange で直すこと。
+
+- **実装済み**：`tools/sam3d/sam3d_colab.ipynb` で、同じ写真とマスクから SAM 3D Objects と SAM 3D Body を Colab（A100）で動かし、2つのシーンを three.js のカメラ座標の GLB と、正面・横・上から見た図で出す。
+
+### 残る課題
+
+- サンプルの写真でノートブックを実行し、このアプリのシーンと比べる。
+- SAM 3D の `scene.glb` をアプリに読み込めるようにし（アプリの物体マスクも PNG で書き出す）、SAM 3D の配置に物理的な検査と Arrange をかける。
+
 ## 参考
 
 - [ComfyUI Docs: Pixal3D](https://docs.comfy.org/ja/tutorials/3d/pixal3d)
@@ -162,3 +175,5 @@ ComfyUI の公式ドキュメントで確認した内容です。
 - [ComfyUI Docs: TripoSplat](https://docs.comfy.org/ja/tutorials/3d/triposplat)
 - [Hugging Face: TencentARC/Pixal3D（モデル）](https://huggingface.co/TencentARC/Pixal3D)、[（Space）](https://huggingface.co/spaces/TencentARC/Pixal3D)
 - [TRELLIS.2 native vs legacy VRAM guide](https://book.st-hakky.com/en/data-science/trellis2-native-vs-legacy-vram-guide)
+- SAM 3D Team, "SAM 3D: 3Dfy Anything in Images," [arXiv:2511.16624](https://arxiv.org/abs/2511.16624), 2025、[facebookresearch/sam-3d-objects](https://github.com/facebookresearch/sam-3d-objects)
+- X. Yang ほか, "SAM 3D Body: Robust Full-Body Human Mesh Recovery," [arXiv:2602.15989](https://arxiv.org/abs/2602.15989), 2026、[facebookresearch/sam-3d-body](https://github.com/facebookresearch/sam-3d-body)

@@ -56,6 +56,7 @@ User interface and documentation:
 - A demo near the top of the README: an animation of the paper's sample turned around in the app (`docs/images/demo-rotate.gif`, automatic placement) and videos of the whole process (`docs/videos/demo.mp4`, 33 s, English captions; `docs/videos/demo-ja.mp4`, 24 s, square, Japanese captions).
 - The two test photos of the paper, `samples/office-desk.webp` (a desk without people; objects cut off at the border or hidden behind the desk, a laptop seen from the back of its screen) and `samples/woman-at-desk.webp` (a person seen from the side at an L-shaped desk), described in the README, so that all photos of the paper can be tried.
 - A link to the article on Qiita (in Japanese) that explains the method and its implementation, near the top of the README.
+- `tools/sam3d/`: a Google Colab notebook (A100) that runs Meta's SAM 3D Objects and SAM 3D Body on a photo and its object masks, aligns the bodies to the objects' scene with the official alignment code, and exports both scenes as GLB in the three.js camera frame with front, side and top views, for comparison with this app. Not part of the app; not yet run end to end.
 - A new image of the paper's sample edited by hand (table and chairs moved and scaled; `docs/images/scene-edited.webp`) in the README walkthrough.
 
 ### Changed

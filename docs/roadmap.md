@@ -2,7 +2,7 @@
 
 [日本語](roadmap-jp.md)
 
-Planned extensions. Facts below were checked in November 2026.
+Planned extensions. Facts below were checked in November 2026 (item 7: December 2026).
 
 ## Implemented
 
@@ -154,6 +154,19 @@ Partly implemented (see "Implemented"). Faces of the 3D models of people looked 
 - **Face restoration before 3D generation**: sharpen the face of the completed image with a face restoration model (e.g. CodeFormer) on another Space.
 - **Human-specific 3D generators** (e.g. PSHuman, LHM, based on a human body model): best quality, but availability as a Space and licenses need checking.
 
+## 7. Comparison with SAM 3D
+
+### Status
+
+Meta's SAM 3D Objects (November 2025) predicts each object's shape and layout in the camera frame with one trained model; its paper lists, as limitations, that objects are predicted one at a time, without reasoning about contact, stability, interpenetration or a shared ground plane. In the official web demo on `samples/cafe-couple.webp`, the scene matched the photo from its own viewpoint, but seen from the side the people had broken body proportions and objects floated or intersected. SAM 3D Body (human mesh recovery) gave natural bodies, but without the chairs or the relation to them. This app differs in two ways: hidden parts are completed under an editable image-understanding annotation, and relations between objects are corrected by Arrange.
+
+- **Done**: `tools/sam3d/sam3d_colab.ipynb` runs SAM 3D Objects and SAM 3D Body on Colab (A100) with the same photo and masks and exports both scenes as GLB in the three.js camera frame, with front, side and top views.
+
+### Remaining
+
+- Run the notebook on the sample photos and compare the scenes with this app's.
+- Load SAM 3D's `scene.glb` in the app (and export the app's object masks as PNG), so that the physical checks and Arrange can be applied to SAM 3D's layout.
+
 ## References
 
 - [ComfyUI Docs: Pixal3D](https://docs.comfy.org/tutorials/3d/pixal3d)
@@ -162,3 +175,5 @@ Partly implemented (see "Implemented"). Faces of the 3D models of people looked 
 - [ComfyUI Docs: TripoSplat](https://docs.comfy.org/tutorials/3d/triposplat)
 - [Hugging Face: TencentARC/Pixal3D (model)](https://huggingface.co/TencentARC/Pixal3D), [(Space)](https://huggingface.co/spaces/TencentARC/Pixal3D)
 - [TRELLIS.2 native vs legacy VRAM guide](https://book.st-hakky.com/en/data-science/trellis2-native-vs-legacy-vram-guide)
+- SAM 3D Team, "SAM 3D: 3Dfy Anything in Images," [arXiv:2511.16624](https://arxiv.org/abs/2511.16624), 2025; [facebookresearch/sam-3d-objects](https://github.com/facebookresearch/sam-3d-objects)
+- X. Yang et al., "SAM 3D Body: Robust Full-Body Human Mesh Recovery," [arXiv:2602.15989](https://arxiv.org/abs/2602.15989), 2026; [facebookresearch/sam-3d-body](https://github.com/facebookresearch/sam-3d-body)
